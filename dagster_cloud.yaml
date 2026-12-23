@@ -1,0 +1,4 @@
+locations:
+- code_source:
+    module_name: food_inspections.definitions
+  location_name: food_inspections_definitions
