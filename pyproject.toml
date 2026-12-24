@@ -4,6 +4,7 @@ requires-python = ">=3.11,<3.15"
 version = "0.1.0"
 dependencies = [
     "dagster==1.13.35",
+    "dagster-cloud>=1.13.35",
     "lxml>=6.2.1",
     "pandas>=3.1.2",
     "pandas-stubs~=3.1.2",
