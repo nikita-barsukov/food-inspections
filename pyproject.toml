@@ -34,5 +34,3 @@ root_module = "food_inspections"
 registry_modules = [
     "food_inspections.components.*",
 ]
-
-
