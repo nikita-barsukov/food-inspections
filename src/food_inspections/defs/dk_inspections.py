@@ -4,6 +4,7 @@ import requests
 from pathlib import Path
 from datetime import date
 from food_inspections.defs.resources import HetznerStorage
+from food_inspections.ingestion import *
 
 SMILEY_DATA_URL = "https://pub.fvst.dk/publikationer/Smileydata.xml"
 
@@ -19,15 +20,6 @@ def smiley_data_parquet(hetzner: HetznerStorage) -> dg.MaterializeResult:
 
 @dg.asset(group_name="dk_inspections")
 def smiley_data_xml(hetzner: HetznerStorage) -> dg.MaterializeResult:
-    path = Path("dk") / f"{date.today():%Y/%m/}" / f"{date.today():%Y_%m_%d}_smiley_data.xml"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    smiley_response = requests.get(SMILEY_DATA_URL)
-    smiley_response.raise_for_status()
+    path = snapshot_path("dk", "smiley_data.xml") #f"dk/{date.today():%Y/%m}/{date.today():%Y_%m_%d}_smiley_data.xml"
 
-    raw_content = smiley_response.content
-    with hetzner.open(path) as file:
-        file.write(raw_content)
-
-    return dg.MaterializeResult(
-        metadata={"path": str(path), "lines_count": len(raw_content.splitlines()), "characters_count": len(raw_content)}
-    )
+    return save_raw_file(hetzner, SMILEY_DATA_URL, path)

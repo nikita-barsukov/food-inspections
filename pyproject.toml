@@ -3,6 +3,7 @@ name = "food_inspections"
 requires-python = ">=3.11,<3.15"
 version = "0.1.0"
 dependencies = [
+    "adlfs>=2026.8.0",
     "dagster==1.13.35",
     "dagster-cloud>=1.13.35",
     "lxml>=6.2.1",

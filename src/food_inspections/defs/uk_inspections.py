@@ -4,6 +4,7 @@ import requests
 from pathlib import Path
 from datetime import date
 from food_inspections.defs.resources import HetznerStorage
+from food_inspections.ingestion import *
 
 UK_DATA_URL = "https://safhrsprodstorage.blob.core.windows.net/opendatafileblobstorage/FHRS_All_en-GB.csv"
 
@@ -19,15 +20,6 @@ def uk_inspections_parquet(hetzner: HetznerStorage) -> dg.MaterializeResult:
 
 @dg.asset(group_name="uk_inspections")
 def uk_inspections_csv(hetzner: HetznerStorage) -> dg.MaterializeResult:
-    path = Path("uk") / f"{date.today():%Y/%m/}" / f"{date.today():%Y_%m_%d}_uk_data.xml"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    uk_data_response = requests.get(UK_DATA_URL)
-    uk_data_response.raise_for_status()
+    path = snapshot_path("uk", "uk_data.csv")  #f"uk/{date.today():%Y/%m}/{date.today():%Y_%m_%d}_uk_data.csv"
 
-    raw_content = uk_data_response.content
-    with hetzner.open(path) as file:
-        file.write(raw_content)
-
-    return dg.MaterializeResult(
-        metadata={"path": str(path), "lines_count": len(raw_content.splitlines()), "characters_count": len(raw_content)}
-    )
+    return save_raw_file(hetzner, UK_DATA_URL, path)

@@ -17,6 +17,12 @@ class HetznerStorage(dg.ConfigurableResource):
         )
         return fs.open(f"{self.bucket}/{object_path}", mode=mode)
 
+    def exists(self, object_path: str) -> bool:
+        fs = s3fs.S3FileSystem(
+            key=self.access_key, secret=self.secret_key, endpoint_url=self.endpoint
+        )
+        return fs.exists(f"{self.bucket}/{object_path}")
+
 @dg.definitions
 def resources():
     return dg.Definitions(resources={
