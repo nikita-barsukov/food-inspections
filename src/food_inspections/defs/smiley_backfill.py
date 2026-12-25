@@ -1,3 +1,4 @@
+import gzip
 import os
 from datetime import datetime
 from io import BytesIO
@@ -25,8 +26,9 @@ def migrate_file(context: dg.OpExecutionContext, source: str, hetzner: HetznerSt
     parquet_path = snapshot_path("dk", "smiley_data.parquet", day)
 
     raw = azure_fs().cat_file(source)
-    with hetzner.open(snapshot_path("dk", "smiley_data.xml", day)) as file:
-        file.write(raw)
+    with hetzner.open(snapshot_path("dk", "smiley_data.xml.gz", day)) as file:
+        with gzip.open(file, "wb") as target:
+            target.write(raw)
     parquet = pd.read_xml(BytesIO(raw)).to_parquet(index=False)
     with hetzner.open(parquet_path) as file:
         file.write(parquet)
